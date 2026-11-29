@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk title</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* One dark world by choice: carbon, bone, one ignition colour. Layout: a full-bleed 3D stage, copy bottom-left, instruments top-right. */
+  --ink:#070605; --char:#15120e; --line:#2e2a23; --bone:#f3eee4; --soft:#d8d1c4; --mute:#a8a093; --hot:#ff4b1f; --pale:#ffd9b8;
+  --display:'Bricolage Grotesque','Arial Narrow',Arial,sans-serif; --mono:'JetBrains Mono','SFMono-Regular',Menlo,Consolas,monospace;
+  --gut:clamp(18px,5.2vw,88px); --bar:46px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--bone);font-family:var(--display);overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#gl,#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:pointer;outline:none}
+#fx{pointer-events:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(125% 95% at 0% 100%, rgba(7,6,5,.92) 0%, rgba(7,6,5,.74) 36%, rgba(7,6,5,.28) 56%, rgba(7,6,5,0) 72%),
+  radial-gradient(130% 100% at 50% 40%, rgba(7,6,5,0) 55%, rgba(7,6,5,.72) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 58% 44%, #fff 0%, #ffd9b8 22%, #ff4b1f 55%, rgba(255,75,31,.0) 100%)}
+
+/* copy block */
+#copy{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--bar) + clamp(64px,11vh,112px));max-width:min(760px,100%);pointer-events:none;transition:opacity .28s ease, transform .5s cubic-bezier(.16,1,.3,1)}
+#copy.out{opacity:0;transform:translateY(14px)}
+/* letterbox on wide screens: the picture sits between two black bands (sizes set from JS) */
+#gl,#shade,#labels{top:var(--lbt,0px);bottom:auto;height:calc(100% - var(--lbt,0px) - var(--lbb,0px))}
+#slate{position:absolute;left:var(--gut);right:var(--gut);top:0;height:var(--lbt,0px);display:none;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(168,160,147,.62);pointer-events:none}
+body.lb #slate{display:flex}
+body.lb #bar{background:#070605}
+#slate b{font-weight:500;color:var(--hot)}
+/* type arrives like a title card: each block rises into focus, one after another */
+@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+#copy>*{animation:rise .95s cubic-bezier(.16,1,.3,1) both}
+#copy>.kicker{animation-delay:.02s}#copy>.big{animation-delay:.09s}#copy>h1{animation-delay:.16s}#copy>.body{animation-delay:.34s}
+#chip>*{animation:rise .8s cubic-bezier(.16,1,.3,1) .5s both}
+.kicker::before{content:"";display:inline-block;width:26px;height:1px;background:var(--hot);vertical-align:middle;margin-right:10px;transform:translateY(-1px)}
+#copy.center .kicker::after{content:"";display:inline-block;width:26px;height:1px;background:var(--hot);vertical-align:middle;margin-left:10px;transform:translateY(-1px)}
+/* the controls step back when nothing is touched */
+#bar,#hint,#slate{transition:opacity .7s ease}
+body.idle #bar,body.idle #hint{opacity:0}
+body.idle,body.idle #gl{cursor:none}
+#copy,#hud{text-shadow:0 1px 16px rgba(7,6,5,.8),0 0 3px rgba(7,6,5,.5)}
+#chip{text-shadow:0 0 10px rgba(7,6,5,.9)}
+body.instant *{transition:none!important;animation:none!important}
+body.dial #copy{max-width:min(52vw,760px)}
+.big.sm{font-size:clamp(46px,8.4vw,132px);line-height:.9}
+#copy.center{left:0;right:0;max-width:none;text-align:center;padding:0 var(--gut);bottom:auto;top:50%;transform:translateY(-58%)}
+#copy.center.out{transform:translateY(-52%)}
+.kicker{font-family:var(--mono);font-size:clamp(11px,1.02vw,14px);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--hot);margin-bottom:clamp(8px,1.2vh,14px)}
+.big{font-size:clamp(64px,13.5vw,210px);font-weight:800;line-height:.86;letter-spacing:-.045em;color:var(--hot);font-variant-numeric:tabular-nums;margin:0 0 clamp(6px,1.2vh,14px) -.04em}
+h1{font-size:clamp(27px,4.3vw,62px);font-weight:700;line-height:1.04;letter-spacing:-.022em;text-wrap:balance}
+#copy.center h1{font-size:clamp(54px,12vw,190px);font-weight:800;letter-spacing:-.05em;line-height:.9}
+.body{font-size:clamp(15px,1.55vw,22px);line-height:1.38;color:var(--soft);margin-top:clamp(10px,1.6vh,18px);max-width:62ch;text-wrap:pretty}
+#copy.center .body{margin-left:auto;margin-right:auto;max-width:44ch}
+.body ul{list-style:none;padding:0;display:grid;gap:.42em}
+.body li{padding-left:1.5em;position:relative}
+.body li::before{content:attr(data-n);position:absolute;left:0;font-family:var(--mono);font-size:.72em;color:var(--hot);top:.3em}
+.bars{display:grid;gap:10px;margin:2px 0 12px;max-width:520px}
+.barrow{display:grid;grid-template-columns:3.2em 1fr;align-items:center;gap:12px;font-family:var(--mono);font-size:clamp(13px,1.2vw,16px);color:var(--bone)}
+.track{height:14px;background:rgba(243,238,228,.1);position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--hot);width:0;transition:width 1.1s cubic-bezier(.16,1,.3,1) .25s}
+.fill.dim{background:var(--mute)}
+.barrow small{grid-column:2;font-size:.82em;color:var(--mute);margin-top:-6px}
+
+/* confidence chip */
+#chip{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(var(--bar) + 14px);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:var(--mono);font-size:clamp(10.5px,.88vw,12.5px);line-height:1.35;color:var(--mute);transition:opacity .3s ease;max-width:min(980px,100%)}
+#chip.out{opacity:0}
+.tag{font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;white-space:nowrap}
+.tag.c{background:var(--hot);color:var(--ink)}
+.tag.s{border:1.5px solid var(--hot);color:var(--hot)}
+.tag.m{border:1.5px dashed var(--mute);color:var(--bone)}
+#chip a,#sources a{color:var(--bone);text-decoration:underline;text-underline-offset:2px}
+#chip a:focus-visible,#sources a:focus-visible,button:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+
+/* live readout */
+#hud{position:absolute;left:var(--gut);top:calc(var(--lbt,0px) + clamp(14px,3.4vh,36px));font-family:var(--mono);font-size:clamp(11px,1.02vw,14px);letter-spacing:.08em;color:var(--mute);pointer-events:none;transition:opacity .3s;white-space:pre-line;line-height:1.5}
+#hud b{color:var(--bone);font-weight:500}
+#hud i{color:var(--hot);font-style:normal}
+
+/* dial */
+#dial{position:absolute;right:calc(var(--gut) - 6px);top:clamp(16px,5vh,60px);width:min(36vw,460px);pointer-events:none;opacity:0;transition:opacity .5s ease}
+#dial.on{opacity:1}
+#dial text{font-family:var(--mono);fill:var(--mute)}
+#dial .v{font-family:var(--display);font-weight:800;fill:var(--bone)}
+
+/* gauges */
+#gauges{position:absolute;left:var(--gut);right:var(--gut);top:clamp(18px,7vh,70px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,22px);pointer-events:none;opacity:0;transition:opacity .6s ease}
+#gauges.on{opacity:1}
+.g{border-top:1px solid var(--hot);padding-top:clamp(8px,1.2vh,14px);background:linear-gradient(180deg,rgba(7,6,5,.5),rgba(7,6,5,0));opacity:0;transform:translateY(10px);transition:opacity .5s ease, transform .6s cubic-bezier(.16,1,.3,1)}
+#gauges.on .g{opacity:1;transform:none}
+.g b{display:block;font-size:clamp(26px,4.4vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.g span{display:block;font-size:clamp(12px,1.25vw,17px);color:var(--soft);margin-top:6px;line-height:1.25}
+.g small{display:block;font-family:var(--mono);font-size:clamp(10px,.82vw,12px);color:var(--mute);margin-top:4px;letter-spacing:.04em}
+
+/* 3D labels */
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;font-family:var(--mono);font-size:clamp(10.5px,1vw,14px);color:var(--bone);white-space:nowrap;opacity:0;transition:opacity .4s;text-shadow:0 0 12px var(--ink),0 0 4px var(--ink)}
+.lab.hot{color:var(--hot)}
+
+/* bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:var(--bar);display:flex;align-items:center;gap:10px;padding:0 max(12px,calc(var(--gut) - 10px));background:linear-gradient(180deg,rgba(7,6,5,0),rgba(7,6,5,.9) 60%)}
+#ticks{flex:1;display:flex;align-items:center;gap:3px;height:100%;min-width:0}
+#ticks button{flex:1;min-width:3px;height:18px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+#ticks button::after{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:rgba(243,238,228,.2)}
+#ticks button.done::after{background:rgba(255,75,31,.55)}
+#ticks button.now::after{background:var(--hot);height:4px;top:7px}
+#ticks button.gap{margin-left:7px}
+.ctl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:none;border:1px solid var(--line);padding:6px 8px;cursor:pointer;white-space:nowrap;min-height:30px}
+.ctl:hover{color:var(--bone);border-color:var(--mute)}
+.ctl[aria-pressed="true"]{color:var(--ink);background:var(--hot);border-color:var(--hot)}
+#hint{position:absolute;right:var(--gut);top:calc(var(--lbt,0px) + clamp(14px,3.4vh,36px));font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);pointer-events:none;transition:opacity .6s}
+
+/* sources panel */
+#sources{position:absolute;inset:0;background:#070605;overflow:auto;padding:clamp(20px,5vh,56px) var(--gut) 80px;user-select:text;-webkit-user-select:text}
+#sources[hidden]{display:none}
+#sources h2{font-size:clamp(26px,3.4vw,44px);font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+#sources p.lede{color:var(--mute);font-family:var(--mono);font-size:12.5px;margin-bottom:26px;max-width:70ch;line-height:1.5}
+#sources ol{list-style:none;padding:0;display:grid;gap:18px;max-width:900px}
+#sources li{border-top:1px solid var(--line);padding-top:12px}
+#sources li h3{font-size:17px;font-weight:600;line-height:1.25;margin:6px 0 4px}
+#sources li p{font-family:var(--mono);font-size:12.5px;color:var(--mute);line-height:1.5}
+#sources li q{color:var(--soft)}
+#closeSrc{position:sticky;top:0;float:right}
+
+@media (max-aspect-ratio: 4/5){
+  body.dial #copy{max-width:100%}
+  #copy{bottom:calc(var(--bar) + clamp(84px,13vh,132px))}
+  #dial{right:auto;left:50%;transform:translateX(-50%);width:min(86vw,440px);top:clamp(44px,7vh,80px)}
+  #gauges{grid-template-columns:repeat(2,1fr);top:clamp(40px,6vh,64px)}
+  #shade{background:
+    linear-gradient(180deg, rgba(7,6,5,0) 38%, rgba(7,6,5,.78) 66%, rgba(7,6,5,.94) 100%),
+    radial-gradient(130% 100% at 50% 34%, rgba(7,6,5,0) 55%, rgba(7,6,5,.6) 100%)}
+  :root{--bar:84px}
+  #bar{flex-wrap:wrap;align-content:flex-end;gap:4px 8px;padding:0 12px 10px;background:linear-gradient(180deg,rgba(7,6,5,0),rgba(7,6,5,.92) 40%)}
+  #ticks{order:-1;flex:0 0 100%;height:18px;gap:2px}
+  #ticks button{min-width:0}
+  #ticks button.gap{margin-left:5px}
+  .ctl{padding:8px 9px;font-size:10.5px;min-height:36px}
+  #prev,#next{min-width:40px}
+  #next{margin-right:auto}
+  #hint{top:30px;right:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  #copy,#chip,.fill,.g{transition:none}
+  #copy>*,#chip>*{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Animated 3D stage for the talk"></canvas>
+<div id="shade"></div>
+<div id="slate" aria-hidden="true"><span>Talk title</span><span id="slateR"></span></div>
+<div id="labels" aria-hidden="true"></div>
+<div id="hud" aria-hidden="true">loading the first world</div>
+<main id="copy" aria-live="polite"></main>
+<div id="chip"></div>
+<div id="hint">Tap or press → to advance · A plays it for you</div>
+<nav id="bar" aria-label="Talk controls">
+  <button class="ctl" id="prev" type="button" aria-label="Previous beat">‹</button>
+  <div id="ticks" role="group" aria-label="Progress"></div>
+  <button class="ctl" id="next" type="button" aria-label="Next beat">›</button>
+  <button class="ctl" id="auto" type="button" aria-pressed="false" title="A">Auto</button>
+  <button class="ctl" id="snd" type="button" aria-pressed="false" title="M">Sound</button>
+  <button class="ctl" id="src" type="button" title="S">Sources</button>
+  <button class="ctl" id="full" type="button" title="F">Full</button>
+</nav>
+<section id="sources" hidden aria-label="Sources and confidence">
+  <button class="ctl" id="closeSrc" type="button">Close</button>
+  <h2>Sources and confidence</h2>
+  <p class="lede">Confirmed: a source states it and others back it. Supported: the evidence points this way but rests on one source or on a forecast. My read: my own reasoning, with no source saying it outright. The reactor is an analogy throughout.</p>
+  <ol id="srcList"></ol>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Two rendering slots for everyone: wait for one, then shoot.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+exec 8>/tmp/kit-shot-a.lock; exec 9>/tmp/kit-shot-b.lock
+if flock -n 8; then :; elif flock -n 9; then :; else flock 8; fi
+[ -d /opt/pw-browsers ] && export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+NODE_PATH= NODE_OPTIONS= exec node "$HERE/shot.mjs" "$@"
