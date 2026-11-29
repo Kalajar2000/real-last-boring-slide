@@ -2,17 +2,28 @@
 
 A Claude skill and a small 3D engine that turn any topic into a presentation you move through one beat at a time. Each chapter is a 3D world. Shader cuts join the worlds, the camera keeps moving, the sound is made in code, and every claim on screen carries its source.
 
-![Eight stills from Going Critical, the example in this repo](docs/going-critical-stills.jpg)
+By Santiago Correal Mantilla.
 
-These stills are from Going Critical, the example in this repo. Claude built it and I directed it. This README says what that took, including the parts that went badly.
+[![Going Critical playing: a reactor in a squash court, a chain reaction, a dial, a data center at night, ten thousand agents, a horizon and a fire](docs/hero.gif)](https://claude.ai/artifact/KbLKb3CZXsYgomgvaQi1yL)
+
+**[Watch Going Critical live](https://claude.ai/artifact/KbLKb3CZXsYgomgvaQi1yL).** It is the example in this repo. Claude built it and I directed it. This README says what that took, including the parts that went badly.
 
 ## The presentation that started this
 
-[The Last Boring Slide](https://claude.ai/artifact/Cy2d8Vn63CnzCtonA1LSah) is a presentation published as a Claude artifact and shared in [this LinkedIn post](https://lnkd.in/p/gcx_cx8F). Watch it before you read on. It is what I was aiming at.
+[The Last Boring Slide](https://claude.ai/artifact/Cy2d8Vn63CnzCtonA1LSah) is a presentation published as a Claude artifact. Watch it before you read on. It is what I was aiming at.
 
-I asked Claude for something like it and got something much smaller. So I downloaded the file and had Claude read it as text, without running it, to see what was inside. These numbers are measured from that one HTML file:
+Two posts tell different stories about how it was made.
 
-| What | Measured |
+![Two posts about The Last Boring Slide. A LinkedIn post says Claude Opus 5.6 created it with a single prompt. A Substack note says it took about 40 minutes on Opus 5.5 and cost roughly 90 dollars. The same prompt gave me 22 slides.](docs/two-posts.png)
+
+- [The LinkedIn post](https://www.linkedin.com/posts/jimsowden_this-presentation-is-blowing-up-the-internet-ugcPost-7531712038331482112-GfRq) says Opus 5.6 made it from a single prompt, and gives the prompt in its comments.
+- [The Substack note](https://substack.com/@ruben/note/c-397319157) names Opus 5.5 at high effort, about 40 minutes and roughly $90, and also gives a prompt.
+
+I do not know which one is right. I took the prompt from the LinkedIn comments, pasted it into my Claude and got a 22-slide deck.
+
+So I downloaded the presentation's HTML file and had Claude read it as text, without running it, to see what was inside.
+
+| What | Measured in the file |
 |---|---|
 | File size | 5.04 MB |
 | Scenes | 13 |
@@ -22,8 +33,12 @@ I asked Claude for something like it and got something much smaller. So I downlo
 | Shader entry points | 312 |
 | Images | 14 JPEGs, about 2.3 MB |
 | Sound | 19 effects made from filtered noise, no audio files |
+| 3D library | Three.js r187 |
 
-The file also carries a test rig: URL flags and functions that jump to any scene, beat and second. My read is that a rig like this lets an agent screenshot any moment and fix it, and that this is where the polish comes from. The file shows the rig but not how it was used.
+Two things in the file matter for anyone trying to repeat it:
+
+- The LinkedIn post says it skipped Three.js and WebGL for its own WebGPU renderer. The copy I downloaded contains Three.js r187 and GLSL shaders, and I found no WebGPU adapter request in it.
+- The file carries a test rig: URL flags and functions that jump to any scene, beat and second. My read is that a rig like this lets an agent screenshot any moment and fix it, and that this is where the polish comes from. The file shows the rig but not how it was used.
 
 This repo takes the method from it: separate worlds, shader transitions between them, sound made in code, and a seek rig for screenshots. The code here is written from scratch and the worlds are different. The skill lists that presentation's signature devices as off limits.
 
@@ -31,33 +46,22 @@ This repo takes the method from it: separate worlds, shader transitions between 
 
 All of this happened on 28 and 29 November 2026, with Claude Fable 5.2 in the Claude app.
 
-1. I asked for a presentation on the intelligence explosion. Claude made a 22-slide deck.
-2. I pointed it at The Last Boring Slide. Claude rebuilt mine as hand-written Three.js: one 3D world reused for 29 beats, about 71 KB of source. My reaction was that it was not even 1% of the original.
-3. After the teardown above I asked for a rebuild at the original's scale. Claude wrote a new engine and ran 13 subagents in parallel: 11 worlds, the transitions and the sound. Under two hours after I asked, I was watching 12 worlds and 29 beats.
+1. Saturday night I pasted the prompt. Claude made a 22-slide deck.
+2. Sunday morning I pointed Claude at The Last Boring Slide. It rebuilt mine as hand-written Three.js: one 3D world reused for 29 beats. My reaction was that it was not even 1% of the original.
+3. Sunday afternoon, after the teardown above, I asked for a rebuild at the original's scale. Claude wrote a new engine and ran 13 subagents in parallel: 11 worlds, the transitions and the sound. Under two hours after I asked, I was watching 12 worlds and 29 beats.
 4. Two more passes followed. The first added letterbox, lens streaks, a film-style grade and finer grain. The second added a camera operator that moves a little in every beat, and depth of field in two worlds.
 
-From the first message to the camera cut I sent fewer than ten messages. The first went out late on a Saturday night and the camera cut was done by Sunday evening.
+From the first message to the camera cut I sent fewer than ten messages.
 
-| | The Last Boring Slide | My first 3D version | The rebuild |
-|---|---|---|---|
-| Worlds | 13 | 1 | 12 |
-| Beats | 43 | 29 | 29 |
-| Transitions between worlds | 10 | none | 9 plus a fade |
-| Shader entry points | 312 | 18 | 127 |
-| Own code | about 708 KB minified | about 71 KB source | about 600 KB source |
+![The same opening beat in two builds from the same day. Left: my first 3D version, a dim pile of bricks in an empty dark space. Right: the rebuild, a lit squash court with light shafts, dust and a balcony.](docs/before-after.jpg)
 
-The code sizes compare minified code with source, so read them as a rough guide.
+![A table of big numbers. The Last Boring Slide: 13 worlds, 43 beats, 312 shader entry points, 708 KB of its own code. My first 3D version: 1, 29, 18, 54 KB. The rebuild: 12, 29, 127, 401 KB.](docs/numbers.png)
 
 ## What the skill does
 
-You give it a topic, a text or your own research. It asks three things first: where the output should go, how big it should be, and what the material is. Then it works in this order:
+You give it a topic, a text or your own research. It asks three things first: where the output should go, how big it should be, and what the material is. Then it runs these six steps.
 
-1. It finds the one point and writes the copy. Each beat makes one claim, with a source link, a short quote and a confidence label: Confirmed, Supported or My read. The strongest case against the point gets its own beat.
-2. It shows you the list of beats and waits for your yes.
-3. It picks one physical frame for the whole presentation and plans a world for each chapter. Going Critical reads the intelligence explosion through the first nuclear reactor, in Chicago in 1942.
-4. It builds each world in rounds, from screenshots taken with the test rig.
-5. It sets the cut into each world, the camera move for each beat, and the sound.
-6. It renders every beat at laptop and phone size, plays the whole thing through, and publishes two files: `index.html` and `app.js`.
+![One run in six steps: point and copy, your yes, one frame, worlds from screenshots, cuts camera and sound, checks then a link.](docs/one-run.png)
 
 It comes in three sizes:
 
@@ -71,13 +75,24 @@ The full instructions are in [`skill/SKILL.md`](skill/SKILL.md).
 
 ## The example: Going Critical
 
-Going Critical is a presentation about the intelligence explosion: 12 worlds, 29 beats and 29 linked sources. The reactor is an analogy, and the presentation says so on screen.
+[Going Critical](https://claude.ai/artifact/KbLKb3CZXsYgomgvaQi1yL) is a presentation about the intelligence explosion, read through the first nuclear reactor, in Chicago in 1942. It has 12 worlds, 29 beats and 29 linked sources. The reactor is an analogy, and the presentation says so on screen.
 
-- Play it: open `examples/going-critical/dist/index.html` in a browser with WebGL2.
+![The twelve worlds of Going Critical: Chicago 1942, the title, one number, reading the counter, fifteen doublings, fuel, ten thousand agents, 2027, a century in a decade, three ways to stop, it may also fizzle, six needles.](docs/twelve-worlds.jpg)
+
+Each beat makes one claim. Under it sit a confidence label (Confirmed, Supported or My read), a line on why, and the link with a short quote. The strongest case against the argument gets a world of its own.
+
+![Four beats from Going Critical, each with a headline, a confidence label and a linked source.](docs/beats.jpg)
+
+- Play it: use the live link above, or open `examples/going-critical/dist/index.html` in a browser with WebGL2.
 - Controls: click, tap, space or the right arrow for the next beat. The left arrow goes back. A is autoplay, M is sound, S is sources, F is full screen.
 - Read it: the worlds are in `examples/going-critical/scenes/`, the copy and sources are in `content.js`, and the briefs Claude gave each subagent are in `PLAN.md`.
 
-![All 29 beats of Going Critical](docs/going-critical-all-beats.jpg)
+<details>
+<summary>All 29 beats</summary>
+
+![All 29 beats of Going Critical](docs/all-beats.jpg)
+
+</details>
 
 ## What is real and what is not
 
@@ -96,11 +111,17 @@ What was not checked, and what went wrong:
 - The full build hit my plan's usage limit. Each world's subagent used roughly 470,000 to 530,000 tokens, and 13 subagents ran at once. Seven of them were cut off before their last polish rounds: court, lattice, plant, threshold, corridor, watch and the sound engine. What they had saved is what you see.
 - The skill has made one presentation. It has not run on a second topic yet.
 - It took a reference to aim at and several rounds of me saying what was wrong before it looked like this.
-- Going Critical includes forecasts. Each beat's chip says how solid its claim is, and one world makes the case that it all fizzles.
+- Going Critical includes forecasts. Each beat's chip says how solid its claim is.
+
+## Which model, and what it costs
+
+I built this with Claude Fable 5.2, and that is the model I would use for it. Both posts say the original came from Opus, so Opus can do this kind of work too. I have not run this skill on Opus.
+
+Plan for the usage. The Short and Standard sizes run in one session. The Full size is the one that hit my limit.
 
 ## Use it with your own Claude
 
-1. Add [`skill/SKILL.md`](skill/SKILL.md) to Claude as a skill. It is my own copy, so it uses my name, my writing rules and my notes vault. Change those lines to yours.
+1. Add [`skill/SKILL.md`](skill/SKILL.md) to Claude as a skill. It is my own copy, so it uses my name and my writing rules. Change those lines to yours.
 2. Give Claude this repo. Attach it to the session or upload it as a zip.
 3. Say "Run interactive-presentation on" followed by your topic.
 
@@ -133,6 +154,7 @@ The starter in `src/` holds two small test scenes. To build the example from sou
 | `src/scenes/` | two test scenes that a new presentation replaces |
 | `tools/` | `shot` (one scene, any moment), `sweep.mjs` (every beat), `live.mjs` (a full play-through), `build.sh` |
 | `examples/going-critical/` | the example: scenes, copy, briefs and built files |
+| `docs/` | the images in this README |
 
 ## Credits
 

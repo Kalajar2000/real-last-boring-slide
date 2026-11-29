@@ -89,7 +89,7 @@ If Full was chosen: write `ENGINE.md` and `PLAN.md` first, then give each subage
 
 ## Step 7. Report
 
-Short, in his style. Lead with the link. Then: what it is (worlds, beats), what was checked, what was not (it has not run on a real phone or been heard), anything left out for him to decide, and how many worlds were cut off or unfinished if usage ran short. Then write the Master Brain session log.
+Short, in his style. Lead with the link. Then: what it is (worlds, beats), what was checked, what was not (it has not run on a real phone or been heard), anything left out for him to decide, and how many worlds were cut off or unfinished if usage ran short.
 
 ## Appendix. Rebuilding the engine without the kit
 
